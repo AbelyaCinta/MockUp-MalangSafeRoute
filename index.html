@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mockup Interaktif - MalangSafeRoute (UAS CTPS)</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Font Inter dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Memuat Lucide Icons untuk ikon UI modern -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+        }
+        /* Animasi denyut untuk pin kerusakan berat */
+        @keyframes pulse-danger {
+            0%, 100% { transform: scale(1); opacity: 0.7; }
+            50% { transform: scale(1.25); opacity: 0.35; }
+        }
+        .animate-pin-danger {
+            animation: pulse-danger 1.8s infinite ease-in-out;
+        }
+        /* Animasi aliran rute aman */
+        @keyframes dash-flow {
+            to { stroke-dashoffset: -24; }
+        }
+        .route-flow {
+            stroke-dasharray: 8, 4;
+            animation: dash-flow 1.2s linear infinite;
+        }
+        /* Hilangkan scrollbar agar frame ponsel rapi */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Pengaturan khusus saat Mode Cetak / Ekspor PDF */
+        @media print {
+            body {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #print-all-screens-view {
+                display: block !important;
+                padding: 0 !important;
+            }
+            .print-screen-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-shadow: none !important;
+                border: 2px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start">
+
+    <!-- TOP WORKSPACE BAR (TOMBOL EKSPOR PDF SEMUA LAYAR & INFO PROTOTIPE) -->
+    <div class="no-print w-full bg-slate-900 text-white px-4 py-3 shadow-lg border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center shadow-md shadow-emerald-500/30">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm font-extrabold tracking-tight">MalangSafeRoute <span class="text-emerald-400">v2.0 (Final Kelompok)</span></h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold text-slate-300 border border-slate-700">UAS CTPS • SIB-1B</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Prototipe Interaktif & Ekspor PDF Semua Layar (5 Layar Terintegrasi)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-toggle-print-mode" onclick="toggleAllScreensMode()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs font-extrabold shadow-lg shadow-emerald-600/25 flex items-center gap-2 transition cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span id="btn-print-label">Mode Cetak / Ekspor PDF Semua Layar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: SIMULASI INTERAKTIF (FRAME PONSEL 390x844px + PANDUAN UJI)    -->
+    <!-- ===================================================================== -->
+    <div id="interactive-workspace" class="w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-center p-4 sm:p-6 gap-8 flex-1">
+
+        <!-- Panel Panduan Pengujian (Samping Kiri Desktop) -->
+        <div class="max-w-md w-full bg-white/95 backdrop-blur-md rounded-3xl p-6 shadow-xl border border-white hidden lg:block space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> PANDUAN UJI PROTOTIPE FINAL
+            </div>
+            <h2 class="text-xl font-black text-slate-900 leading-snug">Alur Fitur Kesepakatan Kelompok</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Klik langsung elemen di dalam layar ponsel di samping untuk mencoba ke-5 layar utama aplikasi <strong>MalangSafeRoute</strong>:
+            </p>
+            <div class="space-y-2.5 text-xs text-slate-700">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-emerald-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <div><strong>Peta & Rute Aman:</strong> Ketik tujuan bebas se-Kota Malang, filter per kecamatan/genangan, dan coba tombol <em>Simulasi Voice Alert 100m</em>.</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-slate-900 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <div><strong>Detail & Jawaban Pemerintah:</strong> Klik ikon lubang di peta untuk melihat status perbaikan, <strong>Tanggapan Resmi DPUPRPKP</strong>, & tombol <em>Upvote</em>.</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-rose-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <div><strong>Lapor Cepat & Anti-Duplikasi:</strong> Simulasikan foto GPS terkunci, cek radius 15 meter, serta penyimpanan draf otomatis saat <em>offline</em>.</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-amber-500 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <div><strong>Jadwal Aktif Fleksibel:</strong> Atur jam mulai & selesai sesuka pengguna agar aplikasi otomatis nyala/mati sesuai jam berkendara.</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">5</span>
+                    <div><strong>Riwayat & Laporanku:</strong> Lihat rekam jejak perjalanan (<em>track record</em>) selama jam jadwal aktif beserta pantauan balasan dinas.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FRAME SMARTPHONE (390 x 844 px) -->
+        <div class="relative w-full max-w-[390px] h-[844px] bg-slate-950 rounded-[50px] p-3 shadow-2xl border-[4px] border-slate-800 flex flex-col shrink-0">
+            <!-- Dynamic Island / Kamera Depan -->
+            <div class="absolute top-3.5 left-1/2 -translate-x-1/2 w-28 h-6 bg-slate-950 rounded-b-2xl z-50 flex items-center justify-center gap-2">
+                <div class="w-9 h-1 bg-slate-800 rounded-full"></div>
+                <div class="w-2.5 h-2.5 bg-slate-900 rounded-full border border-slate-700"></div>
+            </div>
+
+            <!-- LAYAR UTAMA PONSEL -->
+            <div class="relative w-full h-full bg-slate-50 rounded-[40px] overflow-hidden flex flex-col justify-between">
+                
+                <!-- Status Bar Android/iOS -->
+                <div class="bg-slate-900 text-white px-6 pt-2.5 pb-1.5 flex justify-between items-center text-[11px] font-bold z-40">
+                    <span id="phone-clock">08:15</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[9px] text-emerald-400 font-extrabold">GPS</span>
+                        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                </div>
+
+                <!-- HEADER APLIKASI + STATUS JADWAL AKTIF -->
+                <header class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between shadow-md z-30">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                            <i data-lucide="navigation" class="w-4 h-4 text-white fill-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-sm font-black tracking-tight leading-none">Malang<span class="text-emerald-400">SafeRoute</span></h2>
+                            <p class="text-[10px] text-slate-400 font-medium mt-0.5">Navigasi & Transparansi Jalan</p>
+                        </div>
+                    </div>
+
+                    <!-- Pill Status Jadwal Aktif (Klik menuju Layar 4: Jadwal) -->
+                    <button onclick="switchScreen('jadwal')" id="header-schedule-pill" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 hover:bg-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition cursor-pointer" title="Klik untuk atur jadwal aktif aplikasi">
+                        <span id="header-schedule-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span id="header-schedule-text" class="text-[10px] font-extrabold">Aktif: 07:00-17:00</span>
+                    </button>
+                </header>
+
+                <!-- ========================================================= -->
+                <!-- LAYAR 1: BERANDA & PETA SAFE-ROUTING                      -->
+                <!-- ========================================================= -->
+                <main id="screen-peta" class="flex-1 flex flex-col overflow-hidden relative">
+                    
+                    <!-- Filter Kecamatan & Peringatan Cuaca/Genangan -->
+                    <div class="bg-white px-3 pt-2 pb-2 border-b border-slate-200 z-20 space-y-2">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <!-- Toggle Waspada Hujan & Genangan -->
+                            <button id="btn-flood-toggle" onclick="toggleFloodWarning()" class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold flex items-center gap-1 transition cursor-pointer shrink-0">
+                                <i data-lucide="cloud-rain" class="w-3 h-3 text-amber-600"></i>
+                                <span id="flood-toggle-label">Genangan Hujan: ON</span>
+                            </button>
+
+                            <!-- Tombol Simulasi Voice Alert 100m -->
+                            <button onclick="triggerVoiceAlertSimulation()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-extrabold flex items-center gap-1 transition cursor-pointer shrink-0 shadow-xs">
+                                <i data-lucide="volume-2" class="w-3 h-3 text-emerald-400"></i>
+                                <span>Tes Voice Alert 100m</span>
+                            </button>
+                        </div>
+
+                        <!-- Filter Horizontal 5 Kecamatan Kota Malang -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="district-filter-bar">
+                            <button onclick="filterByDistrict('Semua')" data-kec="Semua" class="kec-pill px-2.5 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold shrink-0 cursor-pointer">Semua (5 Kec)</button>
+                            <button onclick="filterByDistrict('Klojen')" data-kec="Klojen" class="kec-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">Klojen</button>
+                            <button onclick="filterByDistrict('Lowokwaru')" data-kec="Lowokwaru" class="kec-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">Lowokwaru</button>
+                            <button onclick="filterByDistrict('Blimbing')" data-kec="Blimbing" class="kec-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">Blimbing</button>
+                            <button onclick="filterByDistrict('Sukun')" data-kec="Sukun" class="kec-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">Sukun</button>
+                            <button onclick="filterByDistrict('Kedungkandang')" data-kec="Kedungkandang" class="kec-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-[10px] font-bold shrink-0 cursor-pointer">Kedungkandang</button>
+                        </div>
+
+                        <!-- Pencarian Tujuan Bebas + Live Autocomplete Kota Malang -->
+                        <div class="relative">
+                            <div class="flex items-center gap-1.5 bg-emerald-50/90 px-2.5 py-1.5 rounded-xl border border-emerald-300 focus-within:ring-2 focus-within:ring-emerald-500/30">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
+                                <input id="search-destination-input" type="text"
+                                       value="Pasar Induk Gadang (Kedungkandang)"
+                                       placeholder="Ketik tujuan di Kota Malang (jalan, kampus, pasar...)"
+                                       autocomplete="off"
+                                       oninput="handleSearchAutocomplete(this.value)"
+                                       onfocus="handleSearchAutocomplete(this.value)"
+                                       onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCustomDestination(); }"
+                                       class="w-full bg-transparent text-[11px] font-bold text-slate-900 focus:outline-none truncate">
+                                <button onclick="clearSearchInput()" class="text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer" title="Hapus">
+                                    <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="applyCustomDestination()" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shrink-0 cursor-pointer">
+                                    Cari
+                                </button>
+                            </div>
+                            <!-- Dropdown Autocomplete -->
+                            <div id="search-autocomplete-list" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-2xl shadow-2xl border border-slate-200 max-h-48 overflow-y-auto z-50 divide-y divide-slate-100"></div>
+                        </div>
+                    </div>
+
+                    <!-- PETA VEKTOR INTERAKTIF KOTA MALANG -->
+                    <div class="relative flex-1 bg-[#e8eef5] overflow-hidden select-none">
+                        <!-- Banner Simulasi Voice Alert (Muncul saat tombol Voice Alert diklik) -->
+                        <div id="voice-alert-banner" class="hidden absolute top-2 left-2.5 right-2.5 z-30 bg-slate-900/95 text-white p-2.5 rounded-2xl shadow-xl border border-amber-400/60 flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shrink-0 animate-bounce">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-[10px] font-black text-amber-400 uppercase tracking-wider">Voice Alert • Jarak 100 Meter</p>
+                                <p id="voice-alert-text" class="text-[11px] font-semibold leading-snug text-slate-100">
+                                    "Peringatan! 100 meter di depan terdapat lubang parah tergenang air di Jl. Bendungan Sutami, kurangi kecepatan."
+                                </p>
+                            </div>
+                            <button onclick="document.getElementById('voice-alert-banner').classList.add('hidden')" class="text-slate-400 hover:text-white p-1">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Legenda Ringkas di Pojok Kiri Atas Peta -->
+                        <div class="absolute top-2.5 left-2.5 z-10 bg-white/90 backdrop-blur px-2.5 py-1.5 rounded-xl shadow-xs border border-slate-200 text-[9px] font-bold text-slate-700 space-y-1">
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-emerald-500 rounded-full"></span> Rute Aman</div>
+                            <div class="flex items-center gap-1.5"><span class="w-3 h-1 bg-rose-500 rounded-full"></span> Rute Tercepat (Lubang)</div>
+                            <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-600"></span> Rusak Berat • <span class="w-2 h-2 rounded-full bg-amber-500"></span> Ringan</div>
+                        </div>
+
+                        <!-- Tombol Pintas Lihat Contoh Detail & Jawaban Dinas -->
+                        <button onclick="openDetailModal(1)" class="absolute top-2.5 right-2.5 z-10 bg-slate-900/90 hover:bg-slate-800 text-white px-2.5 py-1.5 rounded-xl shadow-md text-[9px] font-extrabold flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="file-check-2" class="w-3 h-3 text-emerald-400"></i>
+                            <span>Cek Jawaban Dinas</span>
+                        </button>
+
+                        <!-- SVG Peta Spasial 5 Kecamatan Kota Malang -->
+                        <svg viewBox="0 0 360 360" class="w-full h-full object-cover">
+                            <rect width="360" height="360" fill="#eef2f6"/>
+                            <!-- Area Taman & Kampus -->
+                            <circle cx="80" cy="70" r="34" fill="#dcfce7" opacity="0.85"/>
+                            <rect x="220" y="135" width="60" height="45" rx="12" fill="#dcfce7" opacity="0.85"/>
+                            <!-- Sungai Brantas -->
+                            <path d="M 115 0 Q 145 95 135 180 T 175 360" fill="none" stroke="#bae6fd" stroke-width="12" stroke-linecap="round"/>
+
+                            <!-- Jaringan Jalan Utama Kota Malang -->
+                            <g stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                                <path d="M 55 58 L 180 82 L 290 68"/>
+                                <path d="M 78 135 L 155 188 L 165 255"/>
+                                <path d="M 290 68 L 258 162 L 215 215"/>
+                                <path d="M 165 255 L 195 300 L 252 332"/>
+                                <path d="M 258 162 L 298 230 L 285 295 L 252 332"/>
+                                <path d="M 180 82 L 155 188 L 215 215 L 195 300"/>
+                            </g>
+
+                            <!-- Zona Rawan Genangan Hujan (Muncul saat toggle Genangan ON) -->
+                            <g id="svg-flood-zones" opacity="0.85">
+                                <circle cx="195" cy="300" r="22" fill="#38bdf8" opacity="0.28"/>
+                                <text x="195" y="328" text-anchor="middle" fill="#0369a1" font-size="7" font-weight="800">🌊 Rawan Genangan</text>
+                                <circle cx="95" cy="112" r="18" fill="#38bdf8" opacity="0.28"/>
+                                <text x="95" y="136" text-anchor="middle" fill="#0369a1" font-size="7" font-weight="800">🌊 Genangan Sutami</text>
+                            </g>
+
+                            <!-- Label 5 Kecamatan Kota Malang -->
+                            <g font-family="Inter, sans-serif" font-size="7.5" font-weight="800" fill="#64748b">
+                                <text x="36" y="42">LOWOKWARU</text>
+                                <text x="252" y="54">BLIMBING</text>
+                                <text x="115" y="182">KLOJEN</text>
+                                <text x="262" y="218">KEDUNGKANDANG</text>
+                                <text x="88" y="285">SUKUN</text>
+                            </g>
+
+                            <!-- Jalur Rute Tercepat (Merah Putus-Putus - Melewati Lubang) -->
+                            <path id="map-route-cepat" d="M 75 62 L 180 82 L 155 188 L 165 255 L 195 300 L 252 332"
+                                  fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                                  stroke-dasharray="6,5" opacity="0.5"/>
+
+                            <!-- Jalur Rute Aman (Hijau Emerald Solid - Menghindari Lubang) -->
+                            <path id="map-route-aman" d="M 75 62 L 180 82 L 290 68 L 258 162 L 298 230 L 285 295 L 252 332"
+                                  fill="none" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"
+                                  class="route-flow"/>
+
+                            <!-- Titik Keberangkatan (Biru) -->
+                            <g transform="translate(75, 62)">
+                                <circle r="10" fill="#3b82f6" opacity="0.25"/>
+                                <circle r="5.5" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+                            </g>
+
+                            <!-- Titik Tujuan Dinamis -->
+                            <g id="map-dest-marker" transform="translate(252, 332)">
+                                <circle r="11" fill="#10b981" opacity="0.3"/>
+                                <circle r="6" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+                                <rect x="-54" y="-24" width="108" height="15" rx="7.5" fill="#0f172a" opacity="0.9"/>
+                                <text id="map-dest-text" y="-14" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="800">Pasar Induk Gadang</text>
+                            </g>
+
+                            <!-- Grup Pin Lubang Jalan (Di-render Dinamis oleh JS) -->
+                            <g id="map-pothole-layer"></g>
+                        </svg>
+                    </div>
+
+                    <!-- BOTTOM ROUTE COMPARISON CARD -->
+                    <div class="bg-white px-3.5 pt-2.5 pb-3 border-t border-slate-200 shadow-lg z-20 space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <!-- Kartu Rute Aman -->
+                            <button id="card-mode-aman" onclick="setActiveRouteMode('aman')" class="p-2 rounded-2xl border-2 border-emerald-600 bg-emerald-50/90 text-left transition cursor-pointer">
+                                <div class="flex items-center justify-between mb-0.5">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] font-black">RUTE AMAN</span>
+                                    <span id="eta-aman" class="text-xs font-black text-emerald-950">21 mnt</span>
+                                </div>
+                                <p id="meta-aman" class="text-[10px] font-bold text-emerald-800">6,4 km • 0 Lubang Berat</p>
+                            </button>
+
+                            <!-- Kartu Rute Tercepat -->
+                            <button id="card-mode-cepat" onclick="setActiveRouteMode('cepat')" class="p-2 rounded-2xl border border-slate-200 bg-white hover:bg-rose-50/40 text-left transition cursor-pointer">
+                                <div class="flex items-center justify-between mb-0.5">
+                                    <span class="px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700 text-[9px] font-black">TERCEPAT</span>
+                                    <span id="eta-cepat" class="text-xs font-black text-slate-800">17 mnt</span>
+                                </div>
+                                <p id="meta-cepat" class="text-[10px] font-bold text-rose-600">5,1 km • 3 Lubang Berat!</p>
+                            </button>
+                        </div>
+
+                        <button onclick="activateSafeNavigation()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-md shadow-emerald-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                            <i data-lucide="navigation-2" class="w-4 h-4 fill-white"></i>
+                            <span>Gunakan Jalur Aman Sekarang</span>
+                        </button>
+                    </div>
+                </main>
+
+                <!-- ========================================================= -->
+                <!-- LAYAR 2: MODAL DETAIL KERUSAKAN & TANGGAPAN PEMERINTAH    -->
+                <!-- ========================================================= -->
+                <div id="screen-detail-modal" class="hidden absolute inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-end">
+                    <div class="bg-white w-full max-h-[92%] rounded-t-3xl p-4 shadow-2xl overflow-y-auto no-scrollbar space-y-3">
+                        <!-- Header Modal -->
+                        <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span id="detail-sev-badge" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase">⚠️ Rusak Berat</span>
+                                    <span id="detail-kec-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">Kec. Lowokwaru</span>
+                                </div>
+                                <h3 id="detail-street-title" class="text-sm font-black text-slate-900 mt-1">Jl. Bendungan Sutami (Depan Gerbang UB)</h3>
+                                <p id="detail-gps-coords" class="text-[10px] text-slate-500 font-semibold">GPS: -7.956120, 112.614310 • Dilaporkan 2 hari lalu</p>
+                            </div>
+                            <button onclick="closeDetailModal()" class="p-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Preview Foto Bukti Lapangan (SVG Ilustrasi Realistis) -->
+                        <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-800 h-28 flex items-center justify-between px-4">
+                            <svg viewBox="0 0 120 90" class="w-28 h-24 shrink-0">
+                                <rect width="120" height="90" rx="10" fill="#334155"/>
+                                <ellipse cx="60" cy="50" rx="42" ry="22" fill="#0f172a"/>
+                                <ellipse cx="60" cy="52" rx="34" ry="16" fill="#78350f"/>
+                                <ellipse cx="63" cy="54" rx="25" ry="10" fill="#0284c7" opacity="0.55"/>
+                                <line x1="26" y1="52" x2="94" y2="52" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,2"/>
+                                <text x="60" y="18" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="800">GEO-TAGGED PHOTO</text>
+                                <text id="detail-depth-svg" x="60" y="82" text-anchor="middle" fill="#fde047" font-size="8" font-weight="800">Dalam ±18 cm • Tergenang</text>
+                            </svg>
+                            <div class="flex-1 pl-3 text-white space-y-1">
+                                <p class="text-[10px] font-bold text-amber-400 uppercase">Deskripsi Kondisi:</p>
+                                <p id="detail-desc-text" class="text-[11px] text-slate-200 leading-snug">
+                                    Lubang lebar ±85 cm dengan kedalaman 18 cm tertutup genangan air hujan, membahayakan pengendara motor.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Progress Stepper Status Perbaikan -->
+                        <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+                            <p class="text-[10px] font-extrabold text-slate-700 mb-2">Progres Penanganan Lapangan:</p>
+                            <div class="grid grid-cols-5 gap-1 text-center text-[8.5px] font-extrabold" id="detail-stepper">
+                                <!-- Diisi JS -->
+                            </div>
+                        </div>
+
+                        <!-- KOTAK KHUSUS: TANGGAPAN RESMI PEMERINTAH (DPUPRPKP) -->
+                        <div class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-md border border-slate-700 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <i data-lucide="landmark" class="w-4 h-4 text-emerald-400"></i>
+                                    <span class="text-[11px] font-black tracking-wide text-emerald-400 uppercase">Tanggapan Resmi Pemerintah</span>
+                                </div>
+                                <!-- Tombol Simulasi Toggle Status Jawaban Dinas -->
+                                <button onclick="toggleGovReplyDemo()" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[9px] font-bold text-amber-300 border border-slate-600 cursor-pointer">
+                                    Ubah Simulasi Status
+                                </button>
+                            </div>
+
+                            <div id="gov-reply-responded" class="space-y-1.5">
+                                <div class="flex items-center justify-between text-[10px] text-slate-300 border-b border-slate-800 pb-1.5">
+                                    <span class="font-bold text-white">Ir. Budi Santoso, S.T. – Kabid Bina Marga DPUPRPKP</span>
+                                    <span class="text-emerald-400 font-bold">✓ Terverifikasi</span>
+                                </div>
+                                <p class="text-[11px] text-slate-200 leading-relaxed">
+                                    "Terima kasih atas laporan warga. Tim survei DPUPRPKP Kota Malang telah memvalidasi titik kerusakan ini. Penambalan aspal <em>hotmix</em> dijadwalkan pada <strong>12 Desember 2026</strong>."
+                                </p>
+                                <p class="text-[9.5px] text-slate-400">Direspons: 07 Des 2026, 14:20 WIB • SLA Terpenuhi</p>
+                            </div>
+
+                            <div id="gov-reply-pending" class="hidden space-y-1.5">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                    <span>Menunggu Tanggapan Pemerintah (SLA 3×24 Jam)</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">
+                                    Laporan telah masuk ke dasbor antrean prioritas DPUPRPKP Kota Malang. Publik dapat memantau batas waktu respons instansi secara transparan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Validasi Komunitas (Crowdsourced Verification) -->
+                        <div class="bg-blue-50/70 p-3 rounded-2xl border border-blue-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-extrabold text-slate-800">Validasi Komunitas Pengendara</span>
+                                <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black"><span id="detail-upvote-count">42</span> Konfirmasi Warga</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="incrementDetailUpvote()" class="py-2 px-2.5 rounded-xl bg-white hover:bg-blue-50 border border-blue-300 text-blue-700 text-[10px] font-extrabold flex items-center justify-center gap-1 transition cursor-pointer">
+                                    <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
+                                    <span>Lubang Masih Ada</span>
+                                </button>
+                                <button onclick="markRepairedByCommunity()" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold flex items-center justify-center gap-1 transition cursor-pointer">
+                                    <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                                    <span>Sudah Ditambal</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- LAYAR 3: LAPOR LUBANG CEPAT & ANTI-DUPLIKASI              -->
+                <!-- ========================================================= -->
+                <section id="screen-lapor" class="hidden flex-1 bg-slate-50 overflow-y-auto no-scrollbar p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900">Lapor Lubang Cepat (3 Langkah)</h3>
+                            <p class="text-[11px] text-slate-500">Data spasial terstruktur untuk prioritas DPUPRPKP</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">GPS Terkunci</span>
+                    </div>
+
+                    <!-- Langkah 1: Foto Kamera Langsung & GPS -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-slate-800">1. Bukti Foto Kamera & Titik GPS</span>
+                            <span class="text-[10px] font-bold text-emerald-600">Akurasi ±3m</span>
+                        </div>
+
+                        <div id="camera-preview-area" class="rounded-2xl bg-slate-900 text-white p-3 flex items-center justify-between gap-3 border border-slate-700">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center shrink-0">
+                                    <i id="camera-status-icon" data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
+                                </div>
+                                <div>
+                                    <p id="camera-status-title" class="text-xs font-extrabold text-white">Siap Ambil Foto Real-Time</p>
+                                    <p class="text-[10px] text-slate-400 font-mono">-7.952412, 112.613890 • Lowokwaru</p>
+                                </div>
+                            </div>
+                            <button onclick="simulateCameraCapture()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-extrabold shrink-0 cursor-pointer">
+                                Ambil Foto
+                            </button>
+                        </div>
+
+                        <input id="lapor-nama-jalan" type="text" value="Jl. Soekarno-Hatta (Depan Taman Krida)" placeholder="Nama jalan / patokan terdekat..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- Langkah 2: Tingkat Keparahan & Genangan -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                        <span class="block text-[11px] font-extrabold text-slate-800">2. Tingkat Keparahan Kerusakan</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="lapor-sev" value="Ringan" class="peer sr-only">
+                                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center">
+                                    <p class="text-[11px] font-extrabold text-amber-700">Ringan</p>
+                                    <p class="text-[9px] text-slate-500">Aspal Retak</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="lapor-sev" value="Sedang" class="peer sr-only">
+                                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-orange-500 peer-checked:bg-orange-50 text-center">
+                                    <p class="text-[11px] font-extrabold text-orange-700">Sedang</p>
+                                    <p class="text-[9px] text-slate-500">Berlubang</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="lapor-sev" value="Berat" checked class="peer sr-only">
+                                <div class="p-2 rounded-xl border border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 text-center">
+                                    <p class="text-[11px] font-extrabold text-rose-700">Berat</p>
+                                    <p class="text-[9px] text-slate-500">Dalam/Bahaya</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+                            <input id="lapor-flood-check" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                            <span class="text-[11px] font-bold text-slate-700">Lubang tertutup genangan air saat hujan</span>
+                        </label>
+                    </div>
+
+                    <!-- Langkah 3: Simulasi Anti-Duplikasi 15m & Mode Offline Draft -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                        <span class="block text-[11px] font-extrabold text-slate-800">3. Validasi Radius 15m & Kondisi Sinyal</span>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="toggleDuplicateAlertSim()" id="btn-sim-duplicate" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="radar" class="w-3.5 h-3.5 text-amber-600"></i>
+                                <span>Simulasikan Cek Radius 15m</span>
+                            </button>
+
+                            <button type="button" onclick="toggleOfflineDraftSim()" id="btn-sim-offline" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-extrabold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="wifi-off" class="w-3.5 h-3.5 text-slate-600"></i>
+                                <span>Simulasikan Sinyal Lemah</span>
+                            </button>
+                        </div>
+
+                        <!-- Peringatan Duplikasi Radius 15 Meter -->
+                        <div id="duplicate-warning-box" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+                            <p class="text-[10px] font-extrabold text-amber-900">⚠️ Ditemukan laporan aktif berjarak 8 meter dari titik Anda!</p>
+                            <p class="text-[10px] text-amber-800 leading-snug">Untuk mencegah penumpukan data ganda, gunakan tombol Upvote untuk menaikkan skor prioritasnya.</p>
+                            <button type="button" onclick="upvoteExistingFromLapor()" class="px-3 py-1 rounded-lg bg-amber-600 text-white text-[10px] font-extrabold cursor-pointer">
+                                👍 Konfirmasi / Upvote Laporan Existing
+                            </button>
+                        </div>
+
+                        <!-- Info Mode Offline Draft -->
+                        <div id="offline-draft-box" class="hidden p-2.5 rounded-xl bg-slate-800 text-white text-[10px] space-y-1">
+                            <p class="font-extrabold text-amber-400">📡 Sinyal Internet Lemah Terdeteksi</p>
+                            <p class="text-slate-300">Laporan akan disimpan sebagai <strong>Draf Offline</strong> ber-GPS dan otomatis terkirim saat jaringan kembali stabil.</p>
+                        </div>
+                    </div>
+
+                    <button onclick="submitLaporForm()" id="btn-submit-lapor" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-xs font-black shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Kirim Laporan Spasial Sekarang</span>
+                    </button>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- LAYAR 4: PENGATURAN JADWAL AKTIF FLEKSIBEL                -->
+                <!-- ========================================================= -->
+                <section id="screen-jadwal" class="hidden flex-1 bg-slate-50 overflow-y-auto no-scrollbar p-4 space-y-3.5">
+                    <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-md space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="clock" class="w-5 h-5 text-emerald-400"></i>
+                                <h3 class="text-sm font-black">Jadwal Aktif Aplikasi</h3>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="schedule-master-toggle" type="checkbox" checked onchange="updateScheduleSettings()" class="sr-only peer">
+                                <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                            </label>
+                        </div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">
+                            Atur jam aktif sesuai rutinitas berkendara Anda. Di luar jam yang diatur, sistem otomatis nonaktif agar hemat baterai dan tidak mengganggu.
+                        </p>
+                    </div>
+
+                    <!-- Pemilih Jam Bebas (Custom Start & End Time) -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                        <span class="block text-[11px] font-extrabold text-slate-800">Atur Jam Mulai & Jam Selesai (Bebas):</span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <label class="block text-[9px] font-extrabold uppercase text-slate-400 mb-1">Jam Mulai Aktif</label>
+                                <input id="schedule-start-time" type="time" value="07:00" onchange="updateScheduleSettings()" class="w-full bg-transparent text-sm font-black text-slate-900 focus:outline-none">
+                            </div>
+                            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <label class="block text-[9px] font-extrabold uppercase text-slate-400 mb-1">Jam Selesai (Mati)</label>
+                                <input id="schedule-end-time" type="time" value="17:00" onchange="updateScheduleSettings()" class="w-full bg-transparent text-sm font-black text-slate-900 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Preset Cepat -->
+                        <div class="space-y-1.5">
+                            <p class="text-[10px] font-bold text-slate-500">Contoh Preset Cepat (Bisa diubah manual di atas):</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="applySchedulePreset('07:00', '17:00')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold cursor-pointer">Kerja 07:00-17:00</button>
+                                <button onclick="applySchedulePreset('06:30', '12:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">Kuliah 06:30-12:30</button>
+                                <button onclick="applySchedulePreset('18:00', '23:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">Shift Malam 18:00-23:00</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pemilih Hari Aktif -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                        <span class="block text-[11px] font-extrabold text-slate-800">Hari Aktif Berulang:</span>
+                        <div class="grid grid-cols-7 gap-1 text-center">
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer">Sen</button>
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer">Sel</button>
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer">Rab</button>
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer">Kam</button>
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer">Jum</button>
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold cursor-pointer">Sab</button>
+                            <button onclick="toggleDayPill(this)" class="day-pill py-1.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold cursor-pointer">Min</button>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan Fitur Otomatis Selama Jam Aktif -->
+                    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-2.5">
+                        <span class="block text-[11px] font-extrabold text-slate-800">Otomatisasi Saat Jadwal Menyala:</span>
+                        <label class="flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer">
+                            <span>Peringatan Suara (Voice Alert 100m)</span>
+                            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600">
+                        </label>
+                        <label class="flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer">
+                            <span>Rekam Riwayat Perjalanan (Track Record)</span>
+                            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600">
+                        </label>
+                        <label class="flex items-center justify-between text-xs font-semibold text-slate-700 cursor-pointer">
+                            <span>Matikan GPS Otomatis di Luar Jam Jadwal</span>
+                            <input type="checkbox" checked class="w-4 h-4 accent-emerald-600">
+                        </label>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- LAYAR 5: RIWAYAT PERJALANAN (TRACK RECORD) & LAPORANKU    -->
+                <!-- ========================================================= -->
+                <section id="screen-riwayat" class="hidden flex-1 bg-slate-50 overflow-y-auto no-scrollbar p-4 space-y-3">
+                    <!-- Sub-Tab Switcher -->
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-2xl">
+                        <button id="subtab-btn-trips" onclick="switchRiwayatSubtab('trips')" class="py-2 px-2 rounded-xl bg-white text-slate-900 shadow-xs text-[11px] font-extrabold transition cursor-pointer">
+                            🛣️ Riwayat Perjalanan
+                        </button>
+                        <button id="subtab-btn-reports" onclick="switchRiwayatSubtab('reports')" class="py-2 px-2 rounded-xl text-slate-600 hover:text-slate-900 text-[11px] font-extrabold transition cursor-pointer">
+                            📋 Laporanku & Dinas
+                        </button>
+                    </div>
+
+                    <!-- SUB-TAB A: RIWAYAT PERJALANAN (TRACK RECORD) -->
+                    <div id="subtab-content-trips" class="space-y-3">
+                        <div class="bg-gradient-to-br from-emerald-700 to-slate-900 text-white p-3.5 rounded-2xl shadow-md">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">Rekam Jejak Selama Jadwal Aktif</p>
+                            <div class="grid grid-cols-3 gap-2 mt-2 text-center">
+                                <div class="bg-white/10 rounded-xl p-2">
+                                    <p class="text-base font-black">14</p>
+                                    <p class="text-[9px] text-slate-200">Perjalanan</p>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-2">
+                                    <p class="text-base font-black text-emerald-300">27</p>
+                                    <p class="text-[9px] text-slate-200">Lubang Dihindari</p>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-2">
+                                    <p class="text-base font-black">84 km</p>
+                                    <p class="text-[9px] text-slate-200">Jarak Aman</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5" id="trip-history-list">
+                            <!-- Item Riwayat Perjalanan 1 -->
+                            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">✓ Terekam Jadwal 07:00-17:00</span>
+                                    <span class="text-[10px] text-slate-400 font-semibold">Hari ini, 07:35 WIB</span>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900">Polinema (Lowokwaru) → Pasar Induk Gadang</p>
+                                    <p class="text-[10px] text-slate-600 mt-0.5">Jarak 6,4 km • Berhasil menghindari <strong>3 lubang berat</strong> via Jalur Kedungkandang.</p>
+                                </div>
+                                <button onclick="switchScreen('lapor')" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-extrabold transition cursor-pointer">
+                                    + Laporkan Titik Rusak Baru di Rute Ini
+                                </button>
+                            </div>
+
+                            <!-- Item Riwayat Perjalanan 2 -->
+                            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">✓ Terekam Jadwal 07:00-17:00</span>
+                                    <span class="text-[10px] text-slate-400 font-semibold">Kemarin, 16:15 WIB</span>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-extrabold text-slate-900">Jl. Soekarno-Hatta → Alun-Alun Merdeka (Klojen)</p>
+                                    <p class="text-[10px] text-slate-600 mt-0.5">Jarak 4,8 km • 2 peringatan <em>Voice Alert</em> aktif saat hujan ringan.</p>
+                                </div>
+                                <button onclick="openDetailModal(1)" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[10px] font-extrabold transition cursor-pointer">
+                                    Tinjau Titik Rawan di Rute Ini
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB B: LAPORANKU & STATUS JAWABAN DINAS -->
+                    <div id="subtab-content-reports" class="hidden space-y-2.5">
+                        <div id="my-reports-container" class="space-y-2.5">
+                            <!-- Di-render dinamis oleh JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TOAST NOTIFICATION (PENGGANTI ALERT) -->
+                <div id="app-toast" class="hidden absolute top-20 left-3.5 right-3.5 bg-slate-900/95 text-white text-[11px] font-bold px-3.5 py-2.5 rounded-2xl shadow-xl z-50 flex items-center gap-2 border border-slate-700">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <span id="app-toast-msg">Notifikasi sistem</span>
+                </div>
+
+                <!-- BOTTOM NAVIGATION BAR (4 TAB UTAMA) -->
+                <nav class="bg-white border-t border-slate-200 px-3 py-2 grid grid-cols-4 gap-1 z-40">
+                    <button onclick="switchScreen('peta')" id="nav-btn-peta" class="nav-tab-btn flex flex-col items-center gap-0.5 text-emerald-600 font-extrabold cursor-pointer">
+                        <i data-lucide="map" class="w-5 h-5"></i>
+                        <span class="text-[10px]">Peta & Rute</span>
+                    </button>
+                    <button onclick="switchScreen('lapor')" id="nav-btn-lapor" class="nav-tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-bold cursor-pointer">
+                        <i data-lucide="camera" class="w-5 h-5"></i>
+                        <span class="text-[10px]">Lapor</span>
+                    </button>
+                    <button onclick="switchScreen('jadwal')" id="nav-btn-jadwal" class="nav-tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-bold cursor-pointer">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                        <span class="text-[10px]">Jadwal</span>
+                    </button>
+                    <button onclick="switchScreen('riwayat')" id="nav-btn-riwayat" class="nav-tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-bold cursor-pointer">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                        <span class="text-[10px]">Riwayat</span>
+                    </button>
+                </nav>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: MULTI-SCREEN GRID VIEW (UNTUK CETAK / EKSPOR PDF SEMUA LAYAR)   -->
+    <!-- ===================================================================== -->
+    <div id="print-all-screens-view" class="hidden w-full max-w-7xl mx-auto p-6 space-y-6">
+        <div class="no-print bg-white p-4 rounded-2xl shadow-md border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-base font-black text-slate-900">Pratinjau Semua Layar Mockup (Siap Ekspor PDF)</h2>
+                <p class="text-xs text-slate-600">Tekan tombol <strong>Cetak / Simpan sebagai PDF</strong> di kanan untuk mengunduh seluruh 5 layar dalam 1 dokumen PDF.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Cetak / Simpan sebagai PDF</span>
+                </button>
+                <button onclick="toggleAllScreensMode()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer">
+                    Kembali ke Mode Interaktif
+                </button>
+            </div>
+        </div>
+
+        <!-- Judul Dokumen PDF -->
+        <div class="border-b-2 border-slate-900 pb-3">
+            <h1 class="text-xl font-black text-slate-900">ARTEFAK 4: MOCKUP PROTOTIPE APLIKASI MALANGSAFEROUTE</h1>
+            <p class="text-xs text-slate-600 font-semibold">Kelompok SIB-1B • Sistem Navigasi Rute Aman, Pelaporan Spasial, & Transparansi Penanganan Jalan Kota Malang</p>
+        </div>
+
+        <!-- Grid 5 Layar Utama -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Screen Card 1 -->
+            <div class="print-screen-card bg-white rounded-3xl p-4 shadow-md border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black">LAYAR 1</span>
+                    <span class="text-xs font-extrabold text-slate-800">Beranda & Peta Safe-Routing</span>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2 text-[11px]">
+                    <div class="flex justify-between items-center bg-slate-900 text-white p-2 rounded-xl">
+                        <span class="font-extrabold">MalangSafeRoute</span>
+                        <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-bold">Aktif: 07:00-17:00</span>
+                    </div>
+                    <div class="flex gap-1 flex-wrap text-[9px] font-bold">
+                        <span class="px-2 py-0.5 rounded-full bg-slate-900 text-white">Semua Kec</span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">🌧️ Genangan: ON</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-300 font-bold text-slate-800 text-[10px]">
+                        🔍 Tujuan: Pasar Induk Gadang (Kedungkandang)
+                    </div>
+                    <div class="h-36 rounded-xl bg-slate-200 relative overflow-hidden flex items-center justify-center border border-slate-300">
+                        <svg viewBox="0 0 240 120" class="w-full h-full">
+                            <rect width="240" height="120" fill="#e2e8f0"/>
+                            <path d="M 30 25 L 120 40 L 110 85 L 200 100" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="4,4"/>
+                            <path d="M 30 25 L 180 25 L 210 65 L 200 100" fill="none" stroke="#059669" stroke-width="4"/>
+                            <circle cx="115" cy="65" r="7" fill="#dc2626"/>
+                            <text x="115" y="68" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">!</text>
+                        </svg>
+                        <span class="absolute bottom-1.5 right-1.5 bg-slate-900 text-white text-[8px] px-2 py-0.5 rounded-md font-bold">🔊 Voice Alert 100m</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div class="p-2 rounded-xl bg-emerald-50 border-2 border-emerald-600">
+                            <p class="text-[9px] font-black text-emerald-800">RUTE AMAN • 21 mnt</p>
+                            <p class="text-[9px] text-emerald-700">0 Lubang Berat</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white border border-slate-200">
+                            <p class="text-[9px] font-black text-rose-700">TERCEPAT • 17 mnt</p>
+                            <p class="text-[9px] text-rose-600">3 Lubang Berat!</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-600">Menampilkan perbandingan rute aman vs tercepat lintas 5 kecamatan Kota Malang, peringatan genangan hujan, dan simulasi <em>Voice Alert</em>.</p>
+            </div>
+
+            <!-- Screen Card 2 -->
+            <div class="print-screen-card bg-white rounded-3xl p-4 shadow-md border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-black">LAYAR 2</span>
+                    <span class="text-xs font-extrabold text-slate-800">Detail & Jawaban Pemerintah</span>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2 text-[10px]">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-black">⚠️ Rusak Berat (±18 cm)</span>
+                        <span class="text-slate-500 font-bold">Lowokwaru</span>
+                    </div>
+                    <p class="font-black text-xs text-slate-900">Jl. Bendungan Sutami (Depan Gerbang UB)</p>
+                    <div class="grid grid-cols-5 gap-1 text-[8px] font-extrabold text-center">
+                        <span class="bg-emerald-600 text-white py-1 rounded">Lapor</span>
+                        <span class="bg-emerald-600 text-white py-1 rounded">Verifikasi</span>
+                        <span class="bg-amber-500 text-white py-1 rounded">Terjadwal</span>
+                        <span class="bg-slate-200 text-slate-500 py-1 rounded">Proses</span>
+                        <span class="bg-slate-200 text-slate-500 py-1 rounded">Selesai</span>
+                    </div>
+                    <div class="bg-slate-900 text-white p-2.5 rounded-xl space-y-1">
+                        <p class="text-[9px] font-black text-emerald-400 uppercase">🏛️ Tanggapan Resmi DPUPRPKP</p>
+                        <p class="text-[9px] font-bold text-slate-300">Ir. Budi Santoso, S.T. (Kabid Bina Marga)</p>
+                        <p class="text-[9px] text-slate-200">"Laporan divalidasi tim survei. Penambalan hotmix dijadwalkan 12 Desember 2026."</p>
+                    </div>
+                    <div class="flex justify-between items-center bg-blue-50 p-2 rounded-xl border border-blue-200 font-bold text-blue-800">
+                        <span>👍 42 Konfirmasi Warga</span>
+                        <span class="bg-emerald-600 text-white px-2 py-0.5 rounded-md text-[9px]">Update Foto</span>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-600">Menjamin transparansi tindak lanjut lewat kotak tanggapan resmi pejabat DPUPRPKP, progres stepper, dan validasi komunitas.</p>
+            </div>
+
+            <!-- Screen Card 3 -->
+            <div class="print-screen-card bg-white rounded-3xl p-4 shadow-md border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black">LAYAR 3</span>
+                    <span class="text-xs font-extrabold text-slate-800">Lapor Cepat & Anti-Duplikasi</span>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2 text-[10px]">
+                    <div class="bg-slate-900 text-white p-2.5 rounded-xl flex items-center justify-between">
+                        <div>
+                            <p class="font-extrabold">📷 Foto Kamera Real-Time</p>
+                            <p class="text-[9px] text-emerald-400">GPS Terkunci: -7.9524, 112.6138</p>
+                        </div>
+                        <span class="bg-emerald-600 px-2 py-1 rounded-lg font-bold text-[9px]">Terkunci</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1 text-center font-extrabold">
+                        <span class="p-1.5 rounded-lg bg-white border border-slate-200 text-amber-700">Ringan</span>
+                        <span class="p-1.5 rounded-lg bg-white border border-slate-200 text-orange-700">Sedang</span>
+                        <span class="p-1.5 rounded-lg bg-rose-50 border-2 border-rose-600 text-rose-700">Berat</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900">
+                        <p class="font-extrabold text-[9px]">📡 Filter Radius 15 Meter Aktif</p>
+                        <p class="text-[9px]">Mendeteksi laporan serupa dalam radius 15m untuk diarahkan ke Upvote + dukungan Simpan Draf Offline.</p>
+                    </div>
+                    <div class="py-2 rounded-xl bg-rose-600 text-white text-center font-extrabold">Kirim Laporan Spasial</div>
+                </div>
+                <p class="text-[11px] text-slate-600">Alur pelaporan 3 langkah dengan penguncian GPS kamera langsung, deteksi anti-duplikasi radius 15m, dan mode draf <em>offline</em>.</p>
+            </div>
+
+            <!-- Screen Card 4 -->
+            <div class="print-screen-card bg-white rounded-3xl p-4 shadow-md border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">LAYAR 4</span>
+                    <span class="text-xs font-extrabold text-slate-800">Jadwal Aktif Fleksibel</span>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2.5 text-[10px]">
+                    <div class="bg-slate-900 text-white p-2.5 rounded-xl flex justify-between items-center">
+                        <span class="font-extrabold">⏰ Mode Jadwal Otomatis</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black text-[9px]">AKTIF</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-white p-2 rounded-xl border border-slate-200">
+                            <p class="text-[8px] text-slate-400 font-bold">JAM MULAI (CUSTOM)</p>
+                            <p class="text-sm font-black text-slate-900">07:00 WIB</p>
+                        </div>
+                        <div class="bg-white p-2 rounded-xl border border-slate-200">
+                            <p class="text-[8px] text-slate-400 font-bold">JAM SELESAI (MATI)</p>
+                            <p class="text-sm font-black text-slate-900">17:00 WIB</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between gap-1 text-center font-extrabold text-[9px]">
+                        <span class="flex-1 py-1 rounded bg-emerald-600 text-white">Sen</span>
+                        <span class="flex-1 py-1 rounded bg-emerald-600 text-white">Sel</span>
+                        <span class="flex-1 py-1 rounded bg-emerald-600 text-white">Rab</span>
+                        <span class="flex-1 py-1 rounded bg-emerald-600 text-white">Kam</span>
+                        <span class="flex-1 py-1 rounded bg-emerald-600 text-white">Jum</span>
+                        <span class="flex-1 py-1 rounded bg-slate-200 text-slate-500">Sab</span>
+                        <span class="flex-1 py-1 rounded bg-slate-200 text-slate-500">Min</span>
+                    </div>
+                    <p class="text-[9px] text-slate-600 font-semibold">✓ Hemat baterai otomatis di luar jam yang dijadwalkan pengguna.</p>
+                </div>
+                <p class="text-[11px] text-slate-600">Pengguna bebas mengatur jam mulai, jam selesai, dan hari aktif sesuai kebutuhan perjalanan masing-masing.</p>
+            </div>
+
+            <!-- Screen Card 5 -->
+            <div class="print-screen-card bg-white rounded-3xl p-4 shadow-md border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-black">LAYAR 5</span>
+                    <span class="text-xs font-extrabold text-slate-800">Riwayat Perjalanan & Laporanku</span>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2 text-[10px]">
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-900 text-white p-2.5 rounded-xl text-center">
+                        <div><p class="font-black text-sm">14</p><p class="text-[8px] text-slate-300">Perjalanan</p></div>
+                        <div><p class="font-black text-sm text-emerald-400">27</p><p class="text-[8px] text-slate-300">Lubang Dihindari</p></div>
+                        <div><p class="font-black text-sm">84 km</p><p class="text-[8px] text-slate-300">Jarak Aman</p></div>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+                        <span class="text-[8.5px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Terekam Jadwal 07:00-17:00</span>
+                        <p class="font-extrabold text-slate-900">Polinema → Pasar Induk Gadang</p>
+                        <p class="text-[9px] text-slate-500">Menghindari 3 titik lubang berat via Jalur Kedungkandang.</p>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1">
+                        <span class="text-[8.5px] font-extrabold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded">Status: Ditanggapi DPUPRPKP</span>
+                        <p class="font-extrabold text-slate-900">Laporan: Jl. Bendungan Sutami</p>
+                        <p class="text-[9px] text-slate-500">Dijadwalkan perbaikan hotmix 12 Des 2026.</p>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-600">Merekam jejak perjalanan (<em>track record</em>) selama jadwal aktif menyala beserta pantauan status laporan dan balasan pemerintah.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // DATA SPASIAL & LAPORAN KOTA MALANG
+        // =========================================================================
+        let potholeReports = [
+            {
+                id: 1,
+                street: "Jl. Bendungan Sutami (Depan Gerbang UB)",
+                kec: "Lowokwaru",
+                gps: "-7.956120, 112.614310",
+                severity: "Berat",
+                depth: "Dalam ±18 cm • Tergenang",
+                desc: "Lubang lebar ±85 cm dengan kedalaman 18 cm tertutup genangan air hujan, membahayakan pengendara motor.",
+                stepIndex: 2, // 0:Dilaporkan, 1:Diverifikasi, 2:Terjadwal, 3:Sedang Diperbaiki, 4:Selesai
+                statusLabel: "Terjadwal Perbaikan (12 Des 2026)",
+                govResponded: true,
+                upvotes: 42,
+                x: 95,
+                y: 112
+            },
+            {
+                id: 2,
+                street: "Jl. Kolonel Sugiono (Pasar Induk Gadang)",
+                kec: "Kedungkandang",
+                gps: "-8.012450, 112.631920",
+                severity: "Berat",
+                depth: "Dalam ±15 cm • Tergenang",
+                desc: "Kerusakan aspal berlubang di jalur padat angkutan logistik pasar dan rawan genangan air.",
+                stepIndex: 3,
+                statusLabel: "Sedang Diperbaiki DPUPRPKP",
+                govResponded: true,
+                upvotes: 58,
+                x: 195,
+                y: 300
+            },
+            {
+                id: 3,
+                street: "Jl. Raya Langsep – Bandulan",
+                kec: "Sukun",
+                gps: "-7.989110, 112.611440",
+                severity: "Berat",
+                depth: "Dalam ±12 cm",
+                desc: "Lubang tajam di lajur kiri arah Sukun, sulit terlihat saat malam hari.",
+                stepIndex: 1,
+                statusLabel: "Menunggu Tanggapan Pemerintah",
+                govResponded: false,
+                upvotes: 29,
+                x: 165,
+                y: 255
+            },
+            {
+                id: 4,
+                street: "Jl. Soekarno-Hatta (Jembatan Suhat)",
+                kec: "Lowokwaru",
+                gps: "-7.943880, 112.615200",
+                severity: "Ringan",
+                depth: "Retak ±6 cm",
+                desc: "Aspal mengelupas di ujung sambungan jembatan memicu pengereman mendadak.",
+                stepIndex: 2,
+                statusLabel: "Terjadwal Perbaikan",
+                govResponded: true,
+                upvotes: 34,
+                x: 180,
+                y: 82
+            },
+            {
+                id: 5,
+                street: "Jl. Borobudur – Simpang Blimbing",
+                kec: "Blimbing",
+                gps: "-7.937120, 112.642310",
+                severity: "Ringan",
+                depth: "Bergelombang ±5 cm",
+                desc: "Permukaan aspal bergelombang dan berlubang kecil di dekat lampu merah.",
+                stepIndex: 0,
+                statusLabel: "Menunggu Tanggapan Pemerintah",
+                govResponded: false,
+                upvotes: 17,
+                x: 272,
+                y: 95
+            },
+            {
+                id: 6,
+                street: "Jl. Kawi – Kauman (Klojen)",
+                kec: "Klojen",
+                gps: "-7.977410, 112.625890",
+                severity: "Ringan",
+                depth: "Retak ±5 cm",
+                desc: "Retak buaya di pinggir jalur sepeda motor kawasan pertokoan.",
+                stepIndex: 4,
+                statusLabel: "Selesai Ditambal",
+                govResponded: true,
+                upvotes: 21,
+                x: 155,
+                y: 188
+            }
+        ];
+
+        // Database Destinasi Seluruh 5 Kecamatan Kota Malang
+        const malangDestinations = [
+            { name: "Pasar Induk Gadang", kec: "Kedungkandang", x: 252, y: 332, etaAman: "21 mnt", metaAman: "6,4 km • 0 Lubang Berat", etaCepat: "17 mnt", metaCepat: "5,1 km • 3 Lubang Berat!", pathAman: "M 75 62 L 180 82 L 290 68 L 258 162 L 298 230 L 285 295 L 252 332", pathCepat: "M 75 62 L 180 82 L 155 188 L 165 255 L 195 300 L 252 332" },
+            { name: "Jl. Soekarno-Hatta", kec: "Lowokwaru", x: 180, y: 82, etaAman: "7 mnt", metaAman: "2,1 km • 0 Lubang Berat", etaCepat: "5 mnt", metaCepat: "1,8 km • 1 Lubang Ringan", pathAman: "M 75 62 L 125 45 L 180 82", pathCepat: "M 75 62 L 180 82" },
+            { name: "Jl. Bendungan Sutami", kec: "Lowokwaru", x: 95, y: 112, etaAman: "8 mnt", metaAman: "2,4 km • 0 Lubang Berat", etaCepat: "6 mnt", metaCepat: "1,9 km • 1 Lubang Parah!", pathAman: "M 75 62 L 60 95 L 95 112", pathCepat: "M 75 62 L 95 112" },
+            { name: "Politeknik Negeri Malang (Polinema)", kec: "Lowokwaru", x: 145, y: 68, etaAman: "6 mnt", metaAman: "1,7 km • Jalur Mulus", etaCepat: "5 mnt", metaCepat: "1,5 km • Padat", pathAman: "M 75 62 L 110 48 L 145 68", pathCepat: "M 75 62 L 145 68" },
+            { name: "Alun-Alun Merdeka Malang", kec: "Klojen", x: 162, y: 215, etaAman: "14 mnt", metaAman: "4,5 km • 0 Lubang Berat", etaCepat: "11 mnt", metaCepat: "3,8 km • 2 Titik Rusak", pathAman: "M 75 62 L 78 135 L 115 205 L 162 215", pathCepat: "M 75 62 L 180 82 L 155 188 L 162 215" },
+            { name: "Stasiun Malang Kota Baru", kec: "Klojen", x: 215, y: 215, etaAman: "16 mnt", metaAman: "5,0 km • 0 Lubang Berat", etaCepat: "13 mnt", metaCepat: "4,2 km • 2 Titik Rusak", pathAman: "M 75 62 L 180 82 L 290 68 L 258 162 L 215 215", pathCepat: "M 75 62 L 180 82 L 155 188 L 215 215" },
+            { name: "Jl. Kawi (Kawasan Kuliner)", kec: "Klojen", x: 140, y: 195, etaAman: "13 mnt", metaAman: "4,1 km • Jalur Aman", etaCepat: "11 mnt", metaCepat: "3,6 km • 1 Lubang Ringan", pathAman: "M 75 62 L 78 135 L 140 195", pathCepat: "M 75 62 L 180 82 L 140 195" },
+            { name: "Terminal Arjosari", kec: "Blimbing", x: 305, y: 42, etaAman: "13 mnt", metaAman: "4,6 km • 0 Lubang Berat", etaCepat: "11 mnt", metaCepat: "4,0 km • 1 Lubang Ringan", pathAman: "M 75 62 L 180 82 L 290 68 L 305 42", pathCepat: "M 75 62 L 180 82 L 250 55 L 305 42" },
+            { name: "Jl. Borobudur", kec: "Blimbing", x: 265, y: 88, etaAman: "11 mnt", metaAman: "3,7 km • Jalur Mulus", etaCepat: "9 mnt", metaCepat: "3,2 km • 1 Lubang Ringan", pathAman: "M 75 62 L 180 82 L 265 88", pathCepat: "M 75 62 L 180 82 L 235 102 L 265 88" },
+            { name: "Jl. Raya Langsep", kec: "Sukun", x: 145, y: 250, etaAman: "16 mnt", metaAman: "5,2 km • 0 Lubang Berat", etaCepat: "13 mnt", metaCepat: "4,4 km • 2 Lubang Berat!", pathAman: "M 75 62 L 78 135 L 105 235 L 145 250", pathCepat: "M 75 62 L 180 82 L 155 188 L 145 250" },
+            { name: "Jl. Bandulan", kec: "Sukun", x: 92, y: 245, etaAman: "15 mnt", metaAman: "4,8 km • Jalur Aman", etaCepat: "13 mnt", metaCepat: "4,3 km • 1 Lubang Berat!", pathAman: "M 75 62 L 78 135 L 92 245", pathCepat: "M 75 62 L 180 82 L 155 188 L 92 245" },
+            { name: "Jl. Danau Toba Sawojajar", kec: "Kedungkandang", x: 302, y: 195, etaAman: "18 mnt", metaAman: "5,8 km • 0 Lubang Berat", etaCepat: "15 mnt", metaCepat: "5,0 km • 2 Titik Rusak", pathAman: "M 75 62 L 180 82 L 290 68 L 258 162 L 302 195", pathCepat: "M 75 62 L 180 82 L 155 188 L 215 215 L 302 195" }
+        ];
+
+        let currentDistrictFilter = 'Semua';
+        let floodWarningActive = true;
+        let currentDetailId = 1;
+        let duplicateSimActive = false;
+        let offlineSimActive = false;
+        let isPrintAllMode = false;
+
+        // =========================================================================
+        // RENDER PIN KERUSAKAN DI PETA SVG
+        // =========================================================================
+        function renderMapMarkers() {
+            const layer = document.getElementById('map-pothole-layer');
+            layer.innerHTML = '';
+
+            const filtered = currentDistrictFilter === 'Semua'
+                ? potholeReports
+                : potholeReports.filter(p => p.kec === currentDistrictFilter);
+
+            filtered.forEach(item => {
+                const isBerat = item.severity === 'Berat';
+                const isSelesai = item.stepIndex === 4;
+                const fill = isSelesai ? '#10b981' : (isBerat ? '#dc2626' : '#f59e0b');
+                const ring = isSelesai ? '#6ee7b7' : (isBerat ? '#fca5a5' : '#fde68a');
+
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("transform", `translate(${item.x}, ${item.y})`);
+                g.setAttribute("class", "cursor-pointer");
+                g.onclick = () => openDetailModal(item.id);
+
+                g.innerHTML = `
+                    <circle r="14" fill="${ring}" opacity="0.65" class="${isBerat && !isSelesai ? 'animate-pin-danger' : ''}"></circle>
+                    <circle r="8.5" fill="${fill}" stroke="#ffffff" stroke-width="2"></circle>
+                    <text y="3" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">${isSelesai ? '✓' : '!'}</text>
+                `;
+                layer.appendChild(g);
+            });
+        }
+
+        // Filter Kecamatan pada Layar 1
+        function filterByDistrict(kec) {
+            currentDistrictFilter = kec;
+            document.querySelectorAll('.kec-pill').forEach(btn => {
+                if (btn.getAttribute('data-kec') === kec) {
+                    btn.className = "kec-pill px-2.5 py-1 rounded-full bg-slate-900 text-white text-[10px] font-bold shrink-0 cursor-pointer";
+                } else {
+                    btn.className = "kec-pill px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-[10px] font-bold shrink-0 cursor-pointer";
+                }
+            });
+            renderMapMarkers();
+            showToast(kec === 'Semua' ? "Menampilkan seluruh 5 kecamatan Kota Malang" : `Filter wilayah: Kecamatan ${kec}`);
+        }
+
+        // Toggle Peringatan Genangan Hujan
+        function toggleFloodWarning() {
+            floodWarningActive = !floodWarningActive;
+            const btn = document.getElementById('btn-flood-toggle');
+            const label = document.getElementById('flood-toggle-label');
+            const zones = document.getElementById('svg-flood-zones');
+
+            if (floodWarningActive) {
+                btn.className = "px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 text-[10px] font-extrabold flex items-center gap-1 transition cursor-pointer shrink-0";
+                label.textContent = "Genangan Hujan: ON";
+                zones.classList.remove('hidden');
+                showToast("Layer peringatan lubang tergenang hujan diaktifkan");
+            } else {
+                btn.className = "px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-bold flex items-center gap-1 transition cursor-pointer shrink-0";
+                label.textContent = "Genangan Hujan: OFF";
+                zones.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // PENCARIAN TUJUAN BEBAS + LIVE AUTOCOMPLETE SE-KOTA MALANG
+        // =========================================================================
+        function handleSearchAutocomplete(query) {
+            const listEl = document.getElementById('search-autocomplete-list');
+            const q = query.trim().toLowerCase();
+
+            const matches = q === ''
+                ? malangDestinations
+                : malangDestinations.filter(d => d.name.toLowerCase().includes(q) || d.kec.toLowerCase().includes(q));
+
+            listEl.innerHTML = '';
+
+            if (q !== '') {
+                const customRow = document.createElement('button');
+                customRow.type = 'button';
+                customRow.className = "w-full px-3 py-2 text-left bg-emerald-50/60 hover:bg-emerald-100/70 flex items-center gap-2 transition cursor-pointer";
+                customRow.onclick = () => applyCustomDestination();
+                customRow.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">→</span>
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-extrabold text-emerald-950 truncate">Cari tujuan: "${query.trim()}"</p>
+                        <p class="text-[9px] text-emerald-700 font-semibold">Kota Malang • Hitung Rute Aman Otomatis</p>
+                    </div>
+                `;
+                listEl.appendChild(customRow);
+            }
+
+            matches.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full px-3 py-2 text-left hover:bg-slate-50 flex items-center justify-between gap-2 transition cursor-pointer";
+                btn.onclick = () => selectPresetDestination(item);
+                btn.innerHTML = `
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-bold text-slate-800 truncate">${item.name}</p>
+                        <p class="text-[9px] text-slate-500">Kec. ${item.kec}</p>
+                    </div>
+                    <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full shrink-0">${item.etaAman}</span>
+                `;
+                listEl.appendChild(btn);
+            });
+
+            listEl.classList.remove('hidden');
+        }
+
+        function clearSearchInput() {
+            const inp = document.getElementById('search-destination-input');
+            inp.value = '';
+            inp.focus();
+            handleSearchAutocomplete('');
+        }
+
+        function selectPresetDestination(item) {
+            document.getElementById('search-destination-input').value = `${item.name} (${item.kec})`;
+            document.getElementById('search-autocomplete-list').classList.add('hidden');
+            updateRouteGraphics(item, item.name);
+        }
+
+        function applyCustomDestination() {
+            const val = document.getElementById('search-destination-input').value.trim();
+            document.getElementById('search-autocomplete-list').classList.add('hidden');
+            if (!val) {
+                showToast("Ketik nama jalan atau lokasi tujuan di Kota Malang");
+                return;
+            }
+
+            const existing = malangDestinations.find(d => val.toLowerCase().includes(d.name.toLowerCase()));
+            if (existing) {
+                updateRouteGraphics(existing, val);
+                return;
+            }
+
+            // Generate koordinat & rute dinamis untuk alamat kustom di Kota Malang
+            let hash = 0;
+            for (let i = 0; i < val.length; i++) hash = val.charCodeAt(i) + ((hash << 5) - hash);
+            const dx = 90 + (Math.abs(hash) % 200);
+            const dy = 80 + (Math.abs(hash >> 2) % 230);
+            const mins = 9 + (Math.abs(hash) % 14);
+
+            const customRoute = {
+                x: dx,
+                y: dy,
+                etaAman: `${mins + 3} mnt`,
+                metaAman: `${(mins * 0.32).toFixed(1)} km • 0 Lubang Berat`,
+                etaCepat: `${mins} mnt`,
+                metaCepat: `${(mins * 0.27).toFixed(1)} km • 2 Lubang Berat!`,
+                pathAman: `M 75 62 L 180 82 L 290 68 L 258 162 L ${dx} ${dy}`,
+                pathCepat: `M 75 62 L 180 82 L 155 188 L ${dx} ${dy}`
+            };
+            updateRouteGraphics(customRoute, val);
+        }
+
+        function updateRouteGraphics(routeObj, label) {
+            document.getElementById('eta-aman').textContent = routeObj.etaAman;
+            document.getElementById('meta-aman').textContent = routeObj.metaAman;
+            document.getElementById('eta-cepat').textContent = routeObj.etaCepat;
+            document.getElementById('meta-cepat').textContent = routeObj.metaCepat;
+
+            document.getElementById('map-route-aman').setAttribute('d', routeObj.pathAman);
+            document.getElementById('map-route-cepat').setAttribute('d', routeObj.pathCepat);
+            document.getElementById('map-dest-marker').setAttribute('transform', `translate(${routeObj.x}, ${routeObj.y})`);
+            document.getElementById('map-dest-text').textContent = label.split('(')[0].trim().slice(0, 21);
+
+            setActiveRouteMode('aman');
+            showToast(`Rute Aman menuju "${label.split('(')[0].trim()}" siap digunakan!`);
+        }
+
+        function setActiveRouteMode(mode) {
+            const cardAman = document.getElementById('card-mode-aman');
+            const cardCepat = document.getElementById('card-mode-cepat');
+            const pathAman = document.getElementById('map-route-aman');
+            const pathCepat = document.getElementById('map-route-cepat');
+
+            if (mode === 'aman') {
+                cardAman.className = "p-2 rounded-2xl border-2 border-emerald-600 bg-emerald-50/90 text-left transition cursor-pointer";
+                cardCepat.className = "p-2 rounded-2xl border border-slate-200 bg-white hover:bg-rose-50/40 text-left transition cursor-pointer";
+                pathAman.setAttribute('opacity', '1');
+                pathCepat.setAttribute('opacity', '0.35');
+            } else {
+                cardCepat.className = "p-2 rounded-2xl border-2 border-rose-600 bg-rose-50/80 text-left transition cursor-pointer";
+                cardAman.className = "p-2 rounded-2xl border border-slate-200 bg-white hover:bg-emerald-50/40 text-left transition cursor-pointer";
+                pathCepat.setAttribute('opacity', '1');
+                pathAman.setAttribute('opacity', '0.4');
+                showToast("⚠️ Rute Tercepat melewati titik lubang berat! Disarankan Rute Aman.");
+            }
+        }
+
+        function activateSafeNavigation() {
+            setActiveRouteMode('aman');
+            triggerVoiceAlertSimulation();
+        }
+
+        // =========================================================================
+        // SIMULASI VOICE ALERT 100 METER (VISUAL + WEB AUDIO API / SPEECH)
+        // =========================================================================
+        function triggerVoiceAlertSimulation() {
+            const banner = document.getElementById('voice-alert-banner');
+            const textEl = document.getElementById('voice-alert-text');
+            const msg = "Peringatan! 100 meter di depan terdapat jalan berlubang parah di Jl. Bendungan Sutami, kurangi kecepatan.";
+            textEl.textContent = `"${msg}"`;
+            banner.classList.remove('hidden');
+
+            // Bunyi chime lembut via Web Audio API tanpa file eksternal
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(784, ctx.currentTime);
+                osc.frequency.setValueAtTime(987.77, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch (e) {}
+
+            // Pembacaan suara Bahasa Indonesia bila didukung browser
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(msg);
+                utter.lang = 'id-ID';
+                utter.rate = 1.05;
+                window.speechSynthesis.speak(utter);
+            }
+        }
+
+        // =========================================================================
+        // LAYAR 2: MODAL DETAIL KERUSAKAN & TANGGAPAN RESMI PEMERINTAH
+        // =========================================================================
+        function openDetailModal(id) {
+            currentDetailId = id;
+            const item = potholeReports.find(p => p.id === id) || potholeReports[0];
+
+            document.getElementById('detail-street-title').textContent = item.street;
+            document.getElementById('detail-kec-badge').textContent = `Kec. ${item.kec}`;
+            document.getElementById('detail-gps-coords').textContent = `GPS: ${item.gps} • Terverifikasi Spasial`;
+            document.getElementById('detail-depth-svg').textContent = item.depth;
+            document.getElementById('detail-desc-text').textContent = item.desc;
+            document.getElementById('detail-upvote-count').textContent = item.upvotes;
+
+            const sevEl = document.getElementById('detail-sev-badge');
+            if (item.severity === 'Berat') {
+                sevEl.className = "px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-black uppercase";
+                sevEl.textContent = "⚠️ Rusak Berat";
+            } else {
+                sevEl.className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase";
+                sevEl.textContent = "⚡ Rusak Ringan";
+            }
+
+            // Render Stepper 5 Tahap
+            const steps = ["Dilaporkan", "Diverifikasi", "Terjadwal", "Diperbaiki", "Selesai"];
+            const stepperEl = document.getElementById('detail-stepper');
+            stepperEl.innerHTML = steps.map((label, idx) => {
+                let cls = "bg-slate-200 text-slate-500";
+                if (idx < item.stepIndex) cls = "bg-emerald-600 text-white";
+                else if (idx === item.stepIndex) cls = idx === 4 ? "bg-emerald-600 text-white" : "bg-amber-500 text-white ring-2 ring-amber-300";
+                return `<div class="py-1.5 px-1 rounded-lg ${cls}">${label}</div>`;
+            }).join('');
+
+            // Tampilkan Kotak Jawaban Pemerintah (Responded vs Menunggu SLA)
+            const repBox = document.getElementById('gov-reply-responded');
+            const pendBox = document.getElementById('gov-reply-pending');
+            if (item.govResponded) {
+                repBox.classList.remove('hidden');
+                pendBox.classList.add('hidden');
+            } else {
+                repBox.classList.add('hidden');
+                pendBox.classList.remove('hidden');
+            }
+
+            document.getElementById('screen-detail-modal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('screen-detail-modal').classList.add('hidden');
+        }
+
+        function toggleGovReplyDemo() {
+            const item = potholeReports.find(p => p.id === currentDetailId);
+            if (!item) return;
+            item.govResponded = !item.govResponded;
+            openDetailModal(currentDetailId);
+            showToast(item.govResponded ? "Menampilkan status: Sudah Ditanggapi DPUPRPKP" : "Menampilkan status: Menunggu Tanggapan (SLA 3×24 Jam)");
+        }
+
+        function incrementDetailUpvote() {
+            const item = potholeReports.find(p => p.id === currentDetailId);
+            if (!item) return;
+            item.upvotes += 1;
+            document.getElementById('detail-upvote-count').textContent = item.upvotes;
+            renderMyReportsList();
+            showToast(`Konfirmasi warga bertambah menjadi ${item.upvotes} laporan!`);
+        }
+
+        function markRepairedByCommunity() {
+            const item = potholeReports.find(p => p.id === currentDetailId);
+            if (!item) return;
+            item.stepIndex = 4;
+            item.statusLabel = "Selesai Ditambal (Validasi Warga)";
+            openDetailModal(currentDetailId);
+            renderMapMarkers();
+            renderMyReportsList();
+            showToast("Status diperbarui menjadi 'Selesai Ditambal' berdasarkan validasi komunitas!");
+        }
+
+        // =========================================================================
+        // LAYAR 3: FORM LAPOR CEPAT, RADIUS 15M & MODE OFFLINE DRAFT
+        // =========================================================================
+        function simulateCameraCapture() {
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 5);
+            document.getElementById('camera-status-title').textContent = `Foto Terkunci (${timeStr} WIB) ✓`;
+            document.getElementById('camera-preview-area').classList.add('border-emerald-500');
+            showToast("Foto kamera real-time terkunci dengan koordinat GPS!");
+        }
+
+        function toggleDuplicateAlertSim() {
+            duplicateSimActive = !duplicateSimActive;
+            const box = document.getElementById('duplicate-warning-box');
+            box.classList.toggle('hidden', !duplicateSimActive);
+        }
+
+        function toggleOfflineDraftSim() {
+            offlineSimActive = !offlineSimActive;
+            const box = document.getElementById('offline-draft-box');
+            const btn = document.getElementById('btn-submit-lapor');
+            box.classList.toggle('hidden', !offlineSimActive);
+            btn.querySelector('span').textContent = offlineSimActive ? "Simpan sebagai Draf Offline" : "Kirim Laporan Spasial Sekarang";
+        }
+
+        function upvoteExistingFromLapor() {
+            potholeReports[0].upvotes += 1;
+            duplicateSimActive = false;
+            document.getElementById('duplicate-warning-box').classList.add('hidden');
+            switchScreen('peta');
+            openDetailModal(1);
+            showToast("Berhasil mengonfirmasi laporan existing dalam radius 15 meter!");
+        }
+
+        function submitLaporForm() {
+            const street = document.getElementById('lapor-nama-jalan').value.trim() || "Jl. Soekarno-Hatta (Laporan Baru)";
+            const sev = document.querySelector('input[name="lapor-sev"]:checked').value;
+            const isFlood = document.getElementById('lapor-flood-check').checked;
+
+            if (offlineSimActive) {
+                showToast("Disimpan ke Draf Offline! Akan otomatis terkirim saat sinyal kembali stabil.");
+                switchScreen('riwayat');
+                switchRiwayatSubtab('reports');
+                return;
+            }
+
+            const newReport = {
+                id: potholeReports.length + 1,
+                street: street,
+                kec: "Lowokwaru",
+                gps: "-7.952412, 112.613890",
+                severity: sev,
+                depth: sev === "Berat" ? "Dalam ±16 cm" : "Retak ±6 cm",
+                desc: isFlood ? "Lubang baru dilaporkan warga dengan potensi genangan air hujan." : "Kerusakan aspal baru dilaporkan warga via GPS terkunci.",
+                stepIndex: 0,
+                statusLabel: "Menunggu Tanggapan Pemerintah (SLA 3×24 Jam)",
+                govResponded: false,
+                upvotes: 1,
+                x: 135,
+                y: 92
+            };
+
+            potholeReports.unshift(newReport);
+            renderMapMarkers();
+            renderMyReportsList();
+            switchScreen('peta');
+            openDetailModal(newReport.id);
+            showToast("Laporan spasial baru berhasil dipublikasikan ke peta Kota Malang!");
+        }
+
+        // =========================================================================
+        // LAYAR 4: PENGATURAN JADWAL AKTIF FLEKSIBEL
+        // =========================================================================
+        function updateScheduleSettings() {
+            const isOn = document.getElementById('schedule-master-toggle').checked;
+            const start = document.getElementById('schedule-start-time').value || "07:00";
+            const end = document.getElementById('schedule-end-time').value || "17:00";
+
+            const pill = document.getElementById('header-schedule-pill');
+            const dot = document.getElementById('header-schedule-dot');
+            const text = document.getElementById('header-schedule-text');
+
+            if (isOn) {
+                pill.className = "px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 hover:bg-emerald-500/30 text-emerald-300 flex items-center gap-1.5 transition cursor-pointer";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+                text.textContent = `Aktif: ${start}-${end}`;
+            } else {
+                pill.className = "px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-400 flex items-center gap-1.5 transition cursor-pointer";
+                dot.className = "w-2 h-2 rounded-full bg-slate-500";
+                text.textContent = "Jadwal Nonaktif";
+            }
+        }
+
+        function applySchedulePreset(start, end) {
+            document.getElementById('schedule-master-toggle').checked = true;
+            document.getElementById('schedule-start-time').value = start;
+            document.getElementById('schedule-end-time').value = end;
+            updateScheduleSettings();
+            showToast(`Jadwal aktif diatur ke ${start} – ${end} WIB`);
+        }
+
+        function toggleDayPill(btn) {
+            const active = btn.classList.contains('bg-emerald-600');
+            if (active) {
+                btn.className = "day-pill py-1.5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold cursor-pointer";
+            } else {
+                btn.className = "day-pill py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold cursor-pointer";
+            }
+        }
+
+        // =========================================================================
+        // LAYAR 5: RIWAYAT PERJALANAN & LAPORANKU
+        // =========================================================================
+        function switchRiwayatSubtab(sub) {
+            const btnTrips = document.getElementById('subtab-btn-trips');
+            const btnRep = document.getElementById('subtab-btn-reports');
+            const boxTrips = document.getElementById('subtab-content-trips');
+            const boxRep = document.getElementById('subtab-content-reports');
+
+            if (sub === 'trips') {
+                btnTrips.className = "py-2 px-2 rounded-xl bg-white text-slate-900 shadow-xs text-[11px] font-extrabold transition cursor-pointer";
+                btnRep.className = "py-2 px-2 rounded-xl text-slate-600 hover:text-slate-900 text-[11px] font-extrabold transition cursor-pointer";
+                boxTrips.classList.remove('hidden');
+                boxRep.classList.add('hidden');
+            } else {
+                btnRep.className = "py-2 px-2 rounded-xl bg-white text-slate-900 shadow-xs text-[11px] font-extrabold transition cursor-pointer";
+                btnTrips.className = "py-2 px-2 rounded-xl text-slate-600 hover:text-slate-900 text-[11px] font-extrabold transition cursor-pointer";
+                boxRep.classList.remove('hidden');
+                boxTrips.classList.add('hidden');
+                renderMyReportsList();
+            }
+        }
+
+        function renderMyReportsList() {
+            const container = document.getElementById('my-reports-container');
+            container.innerHTML = potholeReports.map(item => {
+                const badgeCls = item.govResponded
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-800";
+                const badgeTxt = item.govResponded
+                    ? `✓ ${item.statusLabel}`
+                    : "⏳ Menunggu Tanggapan (SLA 3×24 Jam)";
+                return `
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md ${badgeCls} text-[9px] font-extrabold">${badgeTxt}</span>
+                            <span class="text-[9px] font-bold text-slate-400">Kec. ${item.kec}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-slate-900">${item.street}</p>
+                        <p class="text-[10px] text-slate-600 line-clamp-2">${item.desc}</p>
+                        <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
+                            <span class="text-[10px] font-bold text-blue-600">👍 ${item.upvotes} Konfirmasi Warga</span>
+                            <button onclick="openDetailModal(${item.id})" class="text-[10px] font-extrabold text-slate-900 hover:text-emerald-600 cursor-pointer">
+                                Lihat Jawaban Dinas →
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // NAVIGASI LAYAR & MODE CETAK PDF SEMUA LAYAR
+        // =========================================================================
+        function switchScreen(target) {
+            ['peta', 'lapor', 'jadwal', 'riwayat'].forEach(sc => {
+                document.getElementById(`screen-${sc}`).classList.toggle('hidden', sc !== target);
+                const navBtn = document.getElementById(`nav-btn-${sc}`);
+                if (sc === target) {
+                    navBtn.className = "nav-tab-btn flex flex-col items-center gap-0.5 text-emerald-600 font-extrabold cursor-pointer";
+                } else {
+                    navBtn.className = "nav-tab-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-slate-700 font-bold cursor-pointer";
+                }
+            });
+            closeDetailModal();
+        }
+
+        function toggleAllScreensMode() {
+            isPrintAllMode = !isPrintAllMode;
+            const interactiveEl = document.getElementById('interactive-workspace');
+            const printGridEl = document.getElementById('print-all-screens-view');
+            const btnLabel = document.getElementById('btn-print-label');
+
+            if (isPrintAllMode) {
+                interactiveEl.classList.add('hidden');
+                printGridEl.classList.remove('hidden');
+                btnLabel.textContent = "Kembali ke Mode Interaktif";
+            } else {
+                printGridEl.classList.add('hidden');
+                interactiveEl.classList.remove('hidden');
+                btnLabel.textContent = "Mode Cetak / Ekspor PDF Semua Layar";
+            }
+        }
+
+        // Tutup dropdown autocomplete jika klik di luar
+        document.addEventListener('click', (e) => {
+            const inp = document.getElementById('search-destination-input');
+            const list = document.getElementById('search-autocomplete-list');
+            if (inp && list && !inp.contains(e.target) && !list.contains(e.target)) {
+                list.classList.add('hidden');
+            }
+        });
+
+        let toastTimer;
+        function showToast(msg) {
+            const box = document.getElementById('app-toast');
+            document.getElementById('app-toast-msg').textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+        }
+
+        window.onload = function () {
+            lucide.createIcons();
+            renderMapMarkers();
+            renderMyReportsList();
+        };
+    </script>
+</body>
+</html>
